@@ -22,35 +22,24 @@ const routes = [
     component: () => import('@/views/SportDetailView.vue'),
     meta: { title: 'SportDetailView' },
   },
-
-  {
-    path: '/explore',
-    name: 'explore',
-    component: () => import('@/views/ExploreView.vue'),
-    meta: { title: 'Explore' },
-  },
-
   {
     path: '/article/:id',
     name: 'article',
     component: () => import('@/views/ArticleDetail.vue'),
     meta: { title: 'Article' },
   },
-
   {
     path: '/auth',
     name: 'auth',
     component: () => import('@/views/AuthView.vue'),
     meta: { title: 'Member area', guestOnly: true },
   },
-
   {
     path: '/profile',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
     meta: { title: 'My profile', requiresAuth: true },
   },
-
   {
     path: '/:pathMatch(.*)*',
     name: 'notFound',

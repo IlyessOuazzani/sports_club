@@ -36,7 +36,6 @@ function signOut() {
       <nav id="nav" class="nav" :class="{ 'nav--open': menuOpen }">
         <RouterLink to="/" @click="menuOpen = false">News</RouterLink>
         <RouterLink to="/sports" @click="menuOpen = false">Sports</RouterLink>
-        <RouterLink to="/explore" @click="menuOpen = false">Explore</RouterLink>
 
         <template v-if="isLoggedIn">
           <RouterLink to="/profile" @click="menuOpen = false">
@@ -63,7 +62,7 @@ function signOut() {
   <footer class="footer">
     <div class="wrap footer__inner">
       <p class="eyebrow">Sport Club — Six sections, one news feed</p>
-      <p class="eyebrow">Municipal sports hall · 8 Lime Street</p>
+      <p class="eyebrow">University of Michigan Sports Club · Dearborn</p>
     </div>
   </footer>
 </template>

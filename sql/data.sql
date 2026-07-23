@@ -1,18 +1,18 @@
 USE Sport_Club;
 
-INSERT INTO Sports (title) VALUES
-('Soccer'),
-('NFL'),
-('NBA'),
-('MLB'),
-('NHL'),
-('Golf'),
-('Poker'),
-('RPM'),
-('Tennis'),
-('Boxing'),
-('Olympics'),
-('Horse');
+INSERT INTO Sports (title, description) VALUES
+('Soccer', 'Premier League, LaLiga, Ligue 1, Champions League'),
+('NFL', 'National Football League, Super Bowl and Playoffs'),
+('NBA', 'NBA and international competitions'),
+('MLB', 'Major League Baseball, World Series and MLB Playoffs'),
+('NHL', 'National Hockey League and Stanley Cup Playoffs'),
+('Golf', 'PGA Tour, The Masters, US Open, Ryder Cup'),
+('Poker', 'World Series of Poker (WSOP), WPT and major events'),
+('RPM', 'Formula 1, NASCAR, MotoGP, IndyCar'),
+('Tennis', 'ATP, WTA and Grand Slams'),
+('Boxing', 'World Title Fights, WBC, WBA, IBF and WBO'),
+('Olympics', 'Summer and Winter Olympic Games'),
+('Horse', 'Triple Crown, Kentucky Derby, Breeders Cup');
 
 
 -- (ex: bcrypt ou SHA256)

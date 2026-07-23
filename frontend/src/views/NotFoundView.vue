@@ -9,7 +9,6 @@ import { RouterLink } from 'vue-router'
     <p class="text">This page does not exist, or it has been taken down. The feed is still here.</p>
     <div class="actions">
       <RouterLink class="btn" to="/">Back to the feed</RouterLink>
-      <RouterLink class="btn btn--ghost" to="/explore">Explore</RouterLink>
     </div>
   </div>
 </template>

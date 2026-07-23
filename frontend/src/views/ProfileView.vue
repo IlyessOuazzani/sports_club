@@ -94,7 +94,7 @@ onMounted(async () => {
         <button class="btn" :disabled="!changed || saving" @click="save">
           {{ saving ? 'Saving…' : 'Save changes' }}
         </button>
-        <RouterLink class="btn btn--ghost" to="/explore">Explore the news</RouterLink>
+        <RouterLink class="btn btn--ghost" to="/">Explore the news</RouterLink>
       </div>
 
       <p v-if="message" class="ok">{{ message }}</p>

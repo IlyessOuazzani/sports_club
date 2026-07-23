@@ -1,44 +1,41 @@
 <script setup>
+import { ref, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
-const sports = [
-  {
-    name: 'Football',
-    icon: '⚽',
-    slug: 'football',
-    description: 'Premier League, LaLiga, Ligue 1, Champions League',
-  },
-  {
-    name: 'Basketball',
-    icon: '🏀',
-    slug: 'basketball',
-    description: 'NBA and international competitions',
-  },
-  {
-    name: 'Tennis',
-    icon: '🎾',
-    slug: 'tennis',
-    description: 'ATP, WTA and Grand Slams',
-  },
-  {
-    name: 'Formula 1',
-    icon: '🏎️',
-    slug: 'formula-1',
-    description: 'Grand Prix, standings and drivers',
-  },
-  {
-    name: 'Rugby',
-    icon: '🏉',
-    slug: 'rugby',
-    description: 'Top 14, Six Nations and World Cup',
-  },
-  {
-    name: 'Volleyball',
-    icon: '🏐',
-    slug: 'volleyball',
-    description: 'National and international competitions',
-  },
+const sports_icons = [
+  { title: 'Soccer', icon: '⚽' },
+  { title: 'NFL', icon: '🏈' },
+  { title: 'NBA', icon: '🏀' },
+  { title: 'MLB', icon: '⚾' },
+  { title: 'NHL', icon: '🏒' },
+  { title: 'Golf', icon: '⛳' },
+  { title: 'Poker', icon: '🃏' },
+  { title: 'RPM', icon: '🏎️' },
+  { title: 'Tennis', icon: '🎾' },
+  { title: 'Boxing', icon: '🥊' },
+  { title: 'Olympics', icon: '🏅' },
+  { title: 'Horse', icon: '🐎' }
 ]
+
+const sports = ref([])
+
+onMounted(async () => {
+  try {
+    const response = await fetch('http://localhost:3000/api/sports')
+    const dbSports = await response.json()
+
+    sports.value = dbSports.map(sport => {
+      const match = sports_icons.find(s => s.title === sport.title)
+      
+      return {
+        ...sport,
+        icon: match ? match.icon : '🎯'
+      }
+    })
+  } catch (error) {
+    console.error('Server error trying to get sports:', error)
+  }
+})
 </script>
 
 <template>
@@ -49,13 +46,13 @@ const sports = [
     <div class="sports-grid">
       <RouterLink
         v-for="sport in sports"
-        :key="sport.slug"
-        :to="`/sports/${sport.slug}`"
+        :key="sport.id"
+        :to="`/sports/${sport.title}`" 
         class="sport-card"
       >
         <div class="icon">{{ sport.icon }}</div>
 
-        <h2>{{ sport.name }}</h2>
+        <h2>{{ sport.title }}</h2>
 
         <p>{{ sport.description }}</p>
       </RouterLink>

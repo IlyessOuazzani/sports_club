@@ -53,7 +53,7 @@ onMounted(async () => {
         <RouterLink class="btn" :to="isLoggedIn ? '/profile' : '/auth?mode=register'">
           {{ isLoggedIn ? 'My profile' : 'Join the club' }}
         </RouterLink>
-        <RouterLink class="btn btn--ghost" to="/explore">Browse by sport</RouterLink>
+        <RouterLink class="btn btn--ghost" to="/sports">Browse by sport</RouterLink>
       </div>
     </div>
   </section>
@@ -84,7 +84,6 @@ onMounted(async () => {
           :rank="i + 2"
         />
       </div>
-      <RouterLink class="btn btn--ghost more" to="/explore">See all news</RouterLink>
     </section>
   </template>
 </template>
