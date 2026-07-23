@@ -7,32 +7,50 @@ const routes = [
     path: '/',
     name: 'home',
     component: HomeView,
-    meta: { title: 'News feed' },
+    meta: { title: 'Home' },
   },
+
+  {
+    path: '/sports',
+    name: 'sports',
+    component: () => import('@/views/SportsView.vue'),
+    meta: { title: 'Sports' },
+  },
+  {
+    path: '/sports/:sport',
+    name: 'sport-detail',
+    component: () => import('@/views/SportDetailView.vue'),
+    meta: { title: 'SportDetailView' },
+  },
+
   {
     path: '/explore',
     name: 'explore',
     component: () => import('@/views/ExploreView.vue'),
     meta: { title: 'Explore' },
   },
+
   {
     path: '/article/:id',
     name: 'article',
     component: () => import('@/views/ArticleDetail.vue'),
     meta: { title: 'Article' },
   },
+
   {
     path: '/auth',
     name: 'auth',
     component: () => import('@/views/AuthView.vue'),
     meta: { title: 'Member area', guestOnly: true },
   },
+
   {
     path: '/profile',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
     meta: { title: 'My profile', requiresAuth: true },
   },
+
   {
     path: '/:pathMatch(.*)*',
     name: 'notFound',
@@ -53,6 +71,7 @@ router.beforeEach((to) => {
   if (to.meta.requiresAuth && !isAuthenticated()) {
     return { name: 'auth', query: { next: to.fullPath } }
   }
+
   if (to.meta.guestOnly && isAuthenticated()) {
     return { name: 'profile' }
   }

@@ -35,6 +35,7 @@ function signOut() {
 
       <nav id="nav" class="nav" :class="{ 'nav--open': menuOpen }">
         <RouterLink to="/" @click="menuOpen = false">News</RouterLink>
+        <RouterLink to="/sports" @click="menuOpen = false">Sports</RouterLink>
         <RouterLink to="/explore" @click="menuOpen = false">Explore</RouterLink>
 
         <template v-if="isLoggedIn">
@@ -183,4 +184,28 @@ function signOut() {
     display: flex;
   }
 }
+
+.dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.dropdown__title {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.dropdown:hover .dropdown__title {
+  border-color: var(--lemon);
+}
+
 </style>
