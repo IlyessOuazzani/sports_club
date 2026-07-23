@@ -1,0 +1,29 @@
+# Diagnostics
+node_modules/
+
+# Dossiers de build (Vue.js)
+dist/
+dist-ssr/
+build/
+.nuxt/
+
+# Fichiers de variables d'environnement (TRÈS IMPORTANT)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Fichiers d'éditeurs et d'IDE
+.idea/
+.vscode/
+
+# Fichiers de cache locaux
+.npm/
+.eslintcache
+.stylelintcache
+
+# Base de données locale (si vous utilisez SQLite)
+*.sqlite
+*.sqlite3
+*.db
