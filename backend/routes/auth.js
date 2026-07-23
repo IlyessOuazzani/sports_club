@@ -13,17 +13,17 @@ router.post('/register', async (req, res) => {
   const { name, email, password, date_of_birth} = req.body;
 
   if (!name || !email || !password || !date_of_birth) {
-    return res.status(400).json({ message: 'Username, email, password, and date of birth are required.' });
+    return res.status(400).json({ message: 'Name, email, password, and date of birth are required.' });
   }
 
   try {
     const [existing] = await db.query(
-      'SELECT id FROM users WHERE username = ? OR email = ?',
+      'SELECT id FROM users WHERE name = ? OR email = ?',
       [name, email]
     );
 
     if (existing.length > 0) {
-      return res.status(409).json({ message: 'Username or email already in use.' });
+      return res.status(409).json({ message: 'Name or email already in use.' });
     }
 
     // Never store plain-text passwords - hash before saving
@@ -43,16 +43,16 @@ router.post('/register', async (req, res) => {
 
 // READ
 router.post('/login', async (req, res) => {
-  const { username, password } = req.body;
+  const { email, password } = req.body;
 
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Username and password are required.' });
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Email and password are required.' });
   }
 
   try {
     const [rows] = await db.query(
-      'SELECT * FROM Users WHERE username = ? OR email = ?',
-      [username, username]
+      'SELECT * FROM Users WHERE email = ?',
+      [email]
     );
 
     if (rows.length === 0) {
@@ -67,7 +67,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, username: user.username },
+      { id: user.id, name: user.name },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
     );
@@ -75,7 +75,7 @@ router.post('/login', async (req, res) => {
     res.json({
       message: 'Login successful.',
       token,
-      user: { id: user.id, username: user.username, email: user.email }
+      user: { id: user.id, name: user.name, email: user.email }
     });
   } catch (err) {
     console.error(err);
@@ -84,11 +84,11 @@ router.post('/login', async (req, res) => {
 });
 
 // UPDATE
-router.put('/api/users/:id', async (req, res) => {
+router.put('/users/:id/update', async (req, res) => {
   const { name, email, date_of_birth } = req.body;
   try {
-    const [result] = await pool.query(
-      'UPDATE User SET name = ?, email = ?, date_of_birth = ? WHERE id = ?',
+    const [result] = await db.query(
+      'UPDATE Users SET name = ?, email = ?, date_of_birth = ? WHERE id = ?',
       [name, email, date_of_birth, req.params.id]
     );
     if (result.affectedRows === 0) {
@@ -101,9 +101,9 @@ router.put('/api/users/:id', async (req, res) => {
 });
 
 // DELETE
-router.delete('/api/users/:id', async (req, res) => {
+router.delete('/users/:id/delete', async (req, res) => {
   try {
-    const [result] = await pool.query('DELETE FROM User WHERE id = ?', [req.params.id]);
+    const [result] = await db.query('DELETE FROM Users WHERE id = ?', [req.params.id]);
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'User not found.' });
     }
@@ -121,11 +121,11 @@ router.post('/logout', verifyToken, (req, res) => {
   res.json({ message: 'Logout successful. Please discard your token on the client.' });
 });
 
-// USER PROFILE
-router.get('/profile', verifyToken, async (req, res) => {
+// GET USER
+router.get('/users/:user_id', verifyToken, async (req, res) => {
   try {
     const [rows] = await db.query(
-      'SELECT id, username, email FROM users WHERE id = ?',
+      'SELECT * FROM users WHERE id = ?',
       [req.user.id]
     );
     if (rows.length === 0) {
@@ -135,6 +135,16 @@ router.get('/profile', verifyToken, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error.' });
+  }
+});
+
+// Get all users
+router.get('/users', async (req, res) => {
+  try {
+    const [rows] = await db.query('SELECT * FROM Users');
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ error: 'Server error.' });
   }
 });
 
