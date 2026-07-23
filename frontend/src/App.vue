@@ -1,47 +1,186 @@
 <script setup>
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+import { ref } from 'vue'
+import { useRouter, RouterLink, RouterView } from 'vue-router'
+import { useAuth } from '@/stores/auth'
+import { useSaved } from '@/stores/saved'
+
+const { user, isLoggedIn, logout } = useAuth()
+const { count } = useSaved()
+const router = useRouter()
+const menuOpen = ref(false)
+
+function signOut() {
+  logout()
+  menuOpen.value = false
+  router.push({ name: 'home' })
+}
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <RouterLink to="/" class="brand" @click="menuOpen = false">
+        <span class="brand__bib">01</span>
+        <span class="brand__name">Sport<span>Club</span></span>
+      </RouterLink>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <button
+        class="burger"
+        :aria-expanded="menuOpen"
+        aria-controls="nav"
+        @click="menuOpen = !menuOpen"
+      >
+        {{ menuOpen ? 'Close' : 'Menu' }}
+      </button>
+
+      <nav id="nav" class="nav" :class="{ 'nav--open': menuOpen }">
+        <RouterLink to="/" @click="menuOpen = false">News</RouterLink>
+        <RouterLink to="/explore" @click="menuOpen = false">Explore</RouterLink>
+
+        <template v-if="isLoggedIn">
+          <RouterLink to="/profile" @click="menuOpen = false">
+            {{ user.firstName }}
+            <span v-if="count" class="badge">{{ count }}</span>
+          </RouterLink>
+          <button class="btn btn--ghost btn--small" @click="signOut">Log out</button>
+        </template>
+
+        <template v-else>
+          <RouterLink to="/auth?mode=login" @click="menuOpen = false">Log in</RouterLink>
+          <RouterLink class="btn btn--small" to="/auth?mode=register" @click="menuOpen = false">
+            Sign up
+          </RouterLink>
+        </template>
+      </nav>
     </div>
   </header>
 
   <main>
-    <TheWelcome />
+    <RouterView />
   </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p class="eyebrow">Sport Club — Six sections, one news feed</p>
+      <p class="eyebrow">Municipal sports hall · 8 Lime Street</p>
+    </div>
+  </footer>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--chalk);
+  border-bottom: 1px solid var(--rule);
 }
 
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 76px;
+  flex-wrap: wrap;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+}
+
+.brand__bib {
+  font-family: var(--data);
+  font-weight: 700;
+  font-size: 0.76rem;
+  background: var(--ink);
+  color: var(--lemon);
+  padding: 4px 7px;
+  border-radius: var(--radius);
+}
+
+.brand__name {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.brand__name span {
+  color: var(--azure);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.nav a:not(.btn) {
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+}
+
+.nav a:not(.btn):hover,
+.nav a.router-link-active:not(.btn) {
+  border-color: var(--lemon);
+}
+
+.badge {
+  font-family: var(--data);
+  font-size: 0.66rem;
+  background: var(--azure);
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-left: 4px;
+}
+
+.burger {
+  display: none;
+  border: 2px solid var(--ink);
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.footer {
+  margin-top: 100px;
+  border-top: 1px solid var(--rule);
+  padding: 28px 0;
+}
+
+.footer__inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+  .burger {
+    display: block;
   }
 
-  .logo {
-    margin: 0 2rem 0 0;
+  .nav {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 8px 0 24px;
   }
 
-  header .wrapper {
+  .nav--open {
     display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
   }
 }
 </style>

@@ -1,35 +1,85 @@
 @import './base.css';
 
-#app {
-  max-width: 1280px;
+.wrap {
+  width: 100%;
+  max-width: var(--wide);
   margin: 0 auto;
-  padding: 2rem;
-  font-weight: normal;
+  padding: 0 24px;
 }
 
-a,
-.green {
-  text-decoration: none;
-  color: hsla(160, 100%, 37%, 1);
-  transition: 0.4s;
-  padding: 3px;
+/* Bouton : forme de brassard */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--chalk);
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
-@media (hover: hover) {
-  a:hover {
-    background-color: hsla(160, 100%, 37%, 0.2);
-  }
+.btn:hover {
+  background: var(--azure);
+  border-color: var(--azure);
+  color: var(--chalk);
+  transform: translateY(-1px);
 }
 
-@media (min-width: 1024px) {
-  body {
-    display: flex;
-    place-items: center;
-  }
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+}
 
-  #app {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0 2rem;
-  }
+.btn--small {
+  padding: 8px 16px;
+  font-size: 0.78rem;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Sur-titre de section */
+.eyebrow {
+  font-family: var(--data);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.alert {
+  border-left: 4px solid var(--brick);
+  background: rgba(200, 65, 44, 0.08);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+}
+
+.notice {
+  border-left: 4px solid var(--azure);
+  background: rgba(27, 59, 255, 0.07);
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

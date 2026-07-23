@@ -14,10 +14,9 @@ CREATE TABLE  IF NOT EXISTS Sport (
   title TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS Registrations (
+CREATE TABLE IF NOT EXISTS Favorites (
   user_id INT,
     sport_id INT,
-    registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, sport_id),
     FOREIGN KEY (user_id) REFERENCES User(id) ON DELETE CASCADE,
     FOREIGN KEY (sport_id) REFERENCES Sport(id) ON DELETE CASCADE
