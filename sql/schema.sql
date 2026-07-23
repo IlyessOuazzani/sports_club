@@ -1,0 +1,24 @@
+CREATE DATABASE IF NOT EXISTS Sport_Club;
+USE Sport_Club;
+
+CREATE TABLE  IF NOT EXISTS User (
+  id INTEGER AUTO_INCREMENT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+
+);
+
+CREATE TABLE  IF NOT EXISTS Sport (
+  id INTEGER AUTO_INCREMENT PRIMARY KEY,
+  title TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Registrations (
+  user_id INT,
+    sport_id INT,
+    registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, sport_id),
+    FOREIGN KEY (user_id) REFERENCES User(id) ON DELETE CASCADE,
+    FOREIGN KEY (sport_id) REFERENCES Sport(id) ON DELETE CASCADE
+);
