@@ -1,23 +1,23 @@
 CREATE DATABASE IF NOT EXISTS Sport_Club;
 USE Sport_Club;
 
-CREATE TABLE  IF NOT EXISTS User (
+CREATE TABLE  IF NOT EXISTS Users (
   id INTEGER AUTO_INCREMENT PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
-
+  date_of_birth DATE
 );
 
-CREATE TABLE  IF NOT EXISTS Sport (
+CREATE TABLE  IF NOT EXISTS Sports (
   id INTEGER AUTO_INCREMENT PRIMARY KEY,
   title TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS Favorites (
   user_id INT,
-    sport_id INT,
-    PRIMARY KEY (user_id, sport_id),
-    FOREIGN KEY (user_id) REFERENCES User(id) ON DELETE CASCADE,
-    FOREIGN KEY (sport_id) REFERENCES Sport(id) ON DELETE CASCADE
+  sport_id INT,
+  PRIMARY KEY (user_id, sport_id),
+  FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE,
+  FOREIGN KEY (sport_id) REFERENCES Sports(id) ON DELETE CASCADE
 );

@@ -1,0 +1,141 @@
+const express = require('express');
+const router = express.Router();
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const db = require('../config/db');
+const verifyToken = require('../middleware/auth');
+require('dotenv').config();
+
+const SALT_ROUNDS = 10;
+
+// CREATE
+router.post('/register', async (req, res) => {
+  const { name, email, password, date_of_birth} = req.body;
+
+  if (!name || !email || !password || !date_of_birth) {
+    return res.status(400).json({ message: 'Username, email, password, and date of birth are required.' });
+  }
+
+  try {
+    const [existing] = await db.query(
+      'SELECT id FROM users WHERE username = ? OR email = ?',
+      [name, email]
+    );
+
+    if (existing.length > 0) {
+      return res.status(409).json({ message: 'Username or email already in use.' });
+    }
+
+    // Never store plain-text passwords - hash before saving
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
+    const [result] = await db.query(
+      'INSERT INTO Users (name, email, password_hash, date_of_birth) VALUES (?, ?, ?, ?)',
+      [name, email, passwordHash, date_of_birth]
+    );
+
+    res.status(201).json({ message: 'User registered successfully.', userId: result.insertId });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error during registration.' });
+  }
+});
+
+// READ
+router.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ message: 'Username and password are required.' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      'SELECT * FROM Users WHERE username = ? OR email = ?',
+      [username, username]
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({ message: 'Invalid credentials.' });
+    }
+
+    const user = rows[0];
+    const match = await bcrypt.compare(password, user.password_hash);
+
+    if (!match) {
+      return res.status(401).json({ message: 'Invalid credentials.' });
+    }
+
+    const token = jwt.sign(
+      { id: user.id, username: user.username },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+    );
+
+    res.json({
+      message: 'Login successful.',
+      token,
+      user: { id: user.id, username: user.username, email: user.email }
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error during login.' });
+  }
+});
+
+// UPDATE
+router.put('/api/users/:id', async (req, res) => {
+  const { name, email, date_of_birth } = req.body;
+  try {
+    const [result] = await pool.query(
+      'UPDATE User SET name = ?, email = ?, date_of_birth = ? WHERE id = ?',
+      [name, email, date_of_birth, req.params.id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    res.json({ message: 'User updated.' });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error.' });
+  }
+});
+
+// DELETE
+router.delete('/api/users/:id', async (req, res) => {
+  try {
+    const [result] = await pool.query('DELETE FROM User WHERE id = ?', [req.params.id]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    res.json({ message: 'User deleted.' });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error.' });
+  }
+});
+
+// LOGOUT
+// JWT is stateless, so there's no server-side session to destroy.
+// This endpoint exists mainly for symmetry / future token-blacklist logic;
+// the real logout step happens on the client (discarding the stored token).
+router.post('/logout', verifyToken, (req, res) => {
+  res.json({ message: 'Logout successful. Please discard your token on the client.' });
+});
+
+// USER PROFILE
+router.get('/profile', verifyToken, async (req, res) => {
+  try {
+    const [rows] = await db.query(
+      'SELECT id, username, email FROM users WHERE id = ?',
+      [req.user.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+    res.json({ user: rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error.' });
+  }
+});
+
+module.exports = router;

@@ -13,8 +13,8 @@ const sourcesRss = {
   'RPM': 'https://www.espn.com/espn/rss/rpm/news',
   'Tennis': 'https://www.espn.com/espn/rss/tennis/news',
   'Boxing': 'https://www.espn.com/espn/rss/boxing/news',
-  'Soccer': 'https://www.espn.com/espn/rss/oly/news',
-  'Soccer': 'https://www.espn.com/espn/rss/horse/news'
+  'Olympics': 'https://www.espn.com/espn/rss/oly/news',
+  'Horse': 'https://www.espn.com/espn/rss/horse/news'
 };
 
 async function getNews() {
