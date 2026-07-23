@@ -47,9 +47,9 @@ router.get('/users/:user_id/sports', async (req, res) => {
   try {
     const [rows] = await db.query(
       `SELECT s.id, s.title
-       FROM Sports s 
-       JOIN Favorites f ON s.id = f.sport_id 
-       WHERE f.user_id = ?`,
+FROM Sports s 
+JOIN Favorites f ON s.id = f.sport_id 
+WHERE f.user_id = ?`,
       [req.params.user_id]
     );
     console.log(rows);
