@@ -26,7 +26,6 @@ router.get('/favorites', async (req, res) => {
 
 // Add a favorite sport to a user
 router.post('/favorites', async (req, res) => {
-  // Récupère les données envoyées par le Front-End (body: JSON.stringify(...))
   const { user_id, sport_id } = req.body; 
   
   try {

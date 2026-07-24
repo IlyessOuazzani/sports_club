@@ -117,6 +117,31 @@ router.put('/users/:id/update', async (req, res) => {
     }
 });
 
+// UPDATE PASSWORD
+router.put('/users/:user_id/password', async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+    
+    try {
+        const [rows] = await db.query('SELECT password_hash FROM Users WHERE id = ?', [req.params.user_id]);
+        if (rows.length === 0) return res.status(404).json({ error: 'User not found.' });
+
+        const user = rows[0];
+
+        const match = await bcrypt.compare(currentPassword, user.password_hash);
+        if (!match) {
+            return res.status(401).json({ error });
+        }
+
+        const newHashedPassword = await bcrypt.hash(newPassword, 10);
+
+        await db.query('UPDATE Users SET password_hash = ? WHERE id = ?', [newHashedPassword, req.params.user_id]);
+        
+        res.json({ message: 'Password changed.' });
+    } catch (error) {
+        res.status(500).json({ error });
+    }
+});
+
 // DELETE
 router.delete('/users/:id/delete', async (req, res) => {
     try {
