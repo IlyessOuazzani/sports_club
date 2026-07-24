@@ -24,6 +24,12 @@ const routes = [
     meta: { title: 'Sport News' },
   },
   {
+    path: '/my-sports',
+    name: 'my-sports',
+    component: () => import('@/views/MySportsView.vue'),
+    meta: { title: 'My Sports', requiresAuth: true },
+  },
+  {
     path: '/auth',
     name: 'auth',
     component: () => import('@/views/AuthView.vue'),

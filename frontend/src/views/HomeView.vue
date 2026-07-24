@@ -92,8 +92,8 @@ onMounted(async () => {
         </template>
       </p>
       <div class="hero__actions">
-        <RouterLink class="btn" :to="isLoggedIn ? '/profile' : '/auth?mode=register'">
-          {{ isLoggedIn ? 'My profile' : 'Join the club' }}
+        <RouterLink class="btn" :to="isLoggedIn ? '/my-sports' : '/auth?mode=register'">
+          {{ isLoggedIn ? 'My sports' : 'Join the club' }}
         </RouterLink>
         <RouterLink class="btn btn--ghost" to="/sports">Browse by sport</RouterLink>
       </div>
@@ -107,13 +107,6 @@ onMounted(async () => {
     <section class="wrap section">
       <p class="eyebrow rule">Lead story</p>
       <ArticleCard v-if="lead" :article="lead" :rank="1" featured />
-    </section>
-
-    <section v-if="forYou.length" class="wrap section">
-      <p class="eyebrow rule">Your sports</p>
-      <div class="grid">
-        <ArticleCard v-for="article in forYou" :key="article.link" :article="article" />
-      </div>
     </section>
 
     <section class="wrap section">
