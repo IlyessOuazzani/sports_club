@@ -46,9 +46,8 @@ function signOut() {
         </template>
 
         <template v-else>
-          <RouterLink to="/auth?mode=login" @click="menuOpen = false">Log in</RouterLink>
           <RouterLink class="btn btn--small" to="/auth?mode=register" @click="menuOpen = false">
-            Sign up
+            Connect
           </RouterLink>
         </template>
       </nav>

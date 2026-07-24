@@ -17,14 +17,14 @@ function toggle(sport) {
   <div class="chips" role="group" :aria-label="label">
     <button
       v-for="sport in sports"
-      :key="sport"
+      :key="sport.id"
       type="button"
       class="chip"
       :class="{ 'chip--on': selection.includes(sport) }"
       :aria-pressed="selection.includes(sport)"
       @click="toggle(sport)"
     >
-      {{ sport }}
+      {{ sport.title }}
     </button>
   </div>
 </template>

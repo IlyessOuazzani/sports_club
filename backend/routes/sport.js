@@ -10,7 +10,7 @@ router.get('/sports', async (req, res) => {
     const [rows] = await db.query('SELECT * FROM Sports');
     res.json(rows);
   } catch (error) {
-    res.status(500).json({ error: 'Server error.' });
+    res.status(500).json({ error });
   }
 });
 
@@ -20,7 +20,7 @@ router.get('/favorites', async (req, res) => {
     const [rows] = await db.query('SELECT * FROM Favorites');
     res.json(rows);
   } catch (error) {
-    res.status(500).json({ error: 'Server error.' });
+    res.status(500).json({ error });
   }
 });
 
@@ -37,7 +37,7 @@ router.post('/favorites', async (req, res) => {
     if (error.code === 'ER_DUP_ENTRY') {
       res.status(400).json({ error: 'User has already this favorite.' });
     } else {
-      res.status(500).json({ error: 'Server error.' });
+      res.status(500).json({ error });
     }
   }
 });

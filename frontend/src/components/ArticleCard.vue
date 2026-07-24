@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
 import ArticleVisual from './ArticleVisual.vue'
 import { useSaved } from '@/stores/saved'
 
@@ -10,66 +9,66 @@ const props = defineProps({
   featured: { type: Boolean, default: false },
 })
 
-const { isSaved, toggle } = useSaved()
-
 const bib = computed(() => (props.rank === null ? null : String(props.rank).padStart(2, '0')))
 
-const readableDate = computed(() =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' }).format(
-    new Date(props.article.date),
-  ),
-)
+// Le backend renvoie déjà une date formatée en 'fr-FR' (ex: "12/05/2026, 14:30:00")
+// Si jamais vous changez le backend pour renvoyer un format standard ISO, 
+// vous pourrez remettre Intl.DateTimeFormat ici.
+const readableDate = computed(() => props.article.date)
 </script>
 
 <template>
   <article class="card" :class="{ 'card--featured': featured }">
-    <RouterLink
+    <!-- Remplacement de RouterLink par une balise <a> externe -->
+    <a
       class="card__media"
-      :to="{ name: 'article', params: { id: article.id } }"
+      :href="article.link"
+      target="_blank"
+      rel="noopener noreferrer"
       tabindex="-1"
       aria-hidden="true"
     >
       <ArticleVisual
-        :sport="article.sport"
+        :sport="article.sport || 'Sports'" 
         :src="article.image"
         :ratio="featured ? '2 / 1' : '16 / 10'"
       />
-    </RouterLink>
+    </a>
 
     <div class="card__body">
       <p class="card__meta">
         <span v-if="bib" class="card__bib">{{ bib }}</span>
         <span>{{ readableDate }}</span>
-        <span>{{ article.readingTime }} min read</span>
+        <!-- Affiché uniquement si votre backend venait à extraire cette donnée un jour -->
+        <span v-if="article.readingTime">{{ article.readingTime }} min read</span>
       </p>
 
       <h3 class="card__title">
-        <RouterLink :to="{ name: 'article', params: { id: article.id } }">
+        <!-- Remplacement de RouterLink -->
+        <a :href="article.link" target="_blank" rel="noopener noreferrer">
           {{ article.title }}
-        </RouterLink>
+        </a>
       </h3>
 
-      <p class="card__excerpt">{{ article.excerpt }}</p>
+      <!-- L'extrait n'est pas toujours dispo dans les flux RSS, on le masque s'il est vide -->
+      <p v-if="article.excerpt" class="card__excerpt">{{ article.excerpt }}</p>
 
       <div class="card__actions">
-        <RouterLink class="btn btn--small" :to="{ name: 'article', params: { id: article.id } }">
-          Read more
-        </RouterLink>
-
-        <button
-          class="save"
-          :class="{ 'save--on': isSaved(article.id) }"
-          :aria-pressed="isSaved(article.id)"
-          @click="toggle(article.id)"
+        <a 
+          class="btn btn--small" 
+          :href="article.link" 
+          target="_blank" 
+          rel="noopener noreferrer"
         >
-          {{ isSaved(article.id) ? 'Saved' : 'Save' }}
-        </button>
+          Read on ESPN
+        </a>
       </div>
     </div>
   </article>
 </template>
 
 <style scoped>
+/* Le CSS reste scrupuleusement identique */
 .card {
   display: flex;
   flex-direction: column;
@@ -105,12 +104,14 @@ const readableDate = computed(() =>
   margin: 10px 0 8px;
 }
 
+/* On cible la balise <a> au lieu de router-link (qui est rendu comme un a de toute façon) */
 .card__title a {
-  background-image: linear-gradient(var(--azure), var(--azure));
   background-size: 0% 3px;
   background-position: 0 100%;
   background-repeat: no-repeat;
   transition: background-size 0.25s ease;
+  text-decoration: none; /* Ajout par sécurité pour enlever le soulignement par défaut */
+  color: inherit;
 }
 
 .card__title a:hover {

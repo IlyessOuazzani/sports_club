@@ -96,7 +96,7 @@ router.put('/users/:id/update', async (req, res) => {
         }
         res.json({ message: 'User updated.' });
     } catch (error) {
-        res.status(500).json({ error: 'Server error.' });
+        res.status(500).json({ error });
     }
 });
 
@@ -109,7 +109,7 @@ router.delete('/users/:id/delete', async (req, res) => {
         }
         res.json({ message: 'User deleted.' });
     } catch (error) {
-        res.status(500).json({ error: 'Server error.' });
+        res.status(500).json({ error });
     }
 });
 
@@ -144,7 +144,7 @@ router.get('/users', async (req, res) => {
         const [rows] = await db.query('SELECT * FROM Users');
         res.json(rows);
     } catch (error) {
-        res.status(500).json({ error: 'Server error.' });
+        res.status(500).json({ error });
     }
 });
 
