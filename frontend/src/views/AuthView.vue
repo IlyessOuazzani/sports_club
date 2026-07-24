@@ -4,20 +4,16 @@ import { useRouter } from 'vue-router'
 import BaseField from '@/components/BaseField.vue'
 import SportChips from '@/components/SportChips.vue'
 
-// 1. On importe le store que nous avons créé
 import { useAuth } from '@/stores/auth'
 
 const router = useRouter()
 
-// 2. On récupère les fonctions du store
 const { setUser, updateSports } = useAuth()
 
-// État global
 const mode = ref('login')
 const sending = ref(false)
 const formError = ref('')
 
-// Données du formulaire
 const firstName = ref('')
 const lastName = ref('')
 const dateOfBirth = ref('')
@@ -26,7 +22,6 @@ const password = ref('')
 const favoriteSports = ref([])
 const sports = ref([])
 
-// Erreurs de validation
 const errors = reactive({
   firstName: '',
   lastName: '',
@@ -94,16 +89,11 @@ const submit = async () => {
       return
     }
 
-    // GESTION DU SUCCÈS
     if (mode.value === 'login') {
-      // 3. On utilise le store pour connecter l'utilisateur proprement
       setUser(data.user, data.token)
       router.push('/')
 
     } else {
-      // 4. Inscription réussie !
-      // Pour une meilleure expérience utilisateur (UX), on connecte l'utilisateur
-      // automatiquement dans la foulée pour pouvoir sauvegarder ses sports.
       const loginRes = await fetch('http://localhost:3000/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -114,22 +104,20 @@ const submit = async () => {
         const loginData = await loginRes.json()
         setUser(loginData.user, loginData.token)
 
-        // 5. On sauvegarde les sports qu'il a choisis dans le store/API
         if (favoriteSports.value.length > 0) {
           await updateSports(favoriteSports.value)
         }
 
-        router.push('/') // Redirection vers l'accueil
+        router.push('/')
       } else {
-        // Sécurité au cas où la connexion automatique échoue
-        formError.value = 'Inscription réussie ! Veuillez vous connecter.'
+        formError.value = 'Sign up complete ! Now log in.'
         mode.value = 'login'
         password.value = ''
       }
     }
   } catch (error) {
     console.error('Erreur API:', error)
-    formError.value = 'Erreur réseau. Vérifiez votre connexion.'
+    formError.value = 'Network error.'
   } finally {
     sending.value = false
   }
@@ -141,22 +129,13 @@ const submit = async () => {
     <div class="panel">
       <p class="eyebrow">Member area</p>
 
-      <!-- Boutons pour basculer entre Connexion et Inscription -->
       <div class="switch" role="tablist">
-        <button
-          role="tab"
-          :aria-selected="mode === 'login'"
-          :class="{ 'switch--on': mode === 'login' }"
-          @click="mode = 'login'"
-        >
+        <button role="tab" :aria-selected="mode === 'login'" :class="{ 'switch--on': mode === 'login' }"
+          @click="mode = 'login'">
           Log in
         </button>
-        <button
-          role="tab"
-          :aria-selected="mode === 'register'"
-          :class="{ 'switch--on': mode === 'register' }"
-          @click="mode = 'register'"
-        >
+        <button role="tab" :aria-selected="mode === 'register'" :class="{ 'switch--on': mode === 'register' }"
+          @click="mode = 'register'">
           Sign up
         </button>
       </div>
@@ -165,60 +144,28 @@ const submit = async () => {
         {{ mode === 'register' ? 'Join the club' : 'Good to see you' }}
       </h1>
 
-      <!-- Formulaire -->
       <form class="form" @submit.prevent="submit">
         <p v-if="formError" class="alert">{{ formError }}</p>
 
-        <!-- Champs spécifiques à l'inscription -->
         <div v-if="mode === 'register'" class="duo">
-          <BaseField
-            v-model="firstName"
-            label="First name"
-            autocomplete="given-name"
-            :error="errors.firstName"
-          />
-          <BaseField
-            v-model="lastName"
-            label="Last name"
-            autocomplete="family-name"
-            :error="errors.lastName"
-          />
+          <BaseField v-model="firstName" label="First name" autocomplete="given-name" :error="errors.firstName" />
+          <BaseField v-model="lastName" label="Last name" autocomplete="family-name" :error="errors.lastName" />
         </div>
 
-        <BaseField
-          v-if="mode === 'register'"
-          v-model="dateOfBirth"
-          label="Date of birth"
-          type="date"
-          autocomplete="bday"
-          :error="errors.dateOfBirth"
-        />
+        <BaseField v-if="mode === 'register'" v-model="dateOfBirth" label="Date of birth" type="date"
+          autocomplete="bday" :error="errors.dateOfBirth" />
 
-        <!-- Champs communs (Email & Mot de passe) -->
-        <BaseField
-          v-model="email"
-          label="Email"
-          type="email"
-          autocomplete="email"
-          :error="errors.email"
-        />
+        <BaseField v-model="email" label="Email" type="email" autocomplete="email" :error="errors.email" />
 
-        <BaseField
-          v-model="password"
-          label="Password"
-          type="password"
+        <BaseField v-model="password" label="Password" type="password"
           :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
-          :hint="mode === 'register' ? 'At least 8 characters.' : ''"
-          :error="errors.password"
-        />
+          :hint="mode === 'register' ? 'At least 8 characters.' : ''" :error="errors.password" />
 
-        <!-- Sélection des sports (Inscription uniquement) -->
         <fieldset v-if="mode === 'register'" class="sports">
           <legend class="eyebrow">Favourite sports — change these any time</legend>
           <SportChips v-model="favoriteSports" :sports="sports" label="Favourite sports" />
         </fieldset>
 
-        <!-- Bouton de soumission -->
         <button class="btn" type="submit" :disabled="sending">
           <template v-if="sending">Sending…</template>
           <template v-else>{{ mode === 'register' ? 'Create account' : 'Log in' }}</template>
@@ -226,7 +173,6 @@ const submit = async () => {
       </form>
     </div>
 
-    <!-- Panneau latéral informatif -->
     <aside class="side" aria-hidden="true">
       <span class="side__number">01</span>
       <p class="side__text">
@@ -287,7 +233,7 @@ const submit = async () => {
   align-items: flex-start;
 }
 
-.form > *:not(.btn) {
+.form>*:not(.btn) {
   width: 100%;
 }
 

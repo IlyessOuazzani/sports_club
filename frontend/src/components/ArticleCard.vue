@@ -10,15 +10,11 @@ const props = defineProps({
 
 const bib = computed(() => (props.rank === null ? null : String(props.rank).padStart(2, '0')))
 
-// Le backend renvoie déjà une date formatée en 'fr-FR' (ex: "12/05/2026, 14:30:00")
-// Si jamais vous changez le backend pour renvoyer un format standard ISO, 
-// vous pourrez remettre Intl.DateTimeFormat ici.
 const readableDate = computed(() => props.article.date)
 </script>
 
 <template>
   <article class="card" :class="{ 'card--featured': featured }">
-    <!-- Remplacement de RouterLink par une balise <a> externe -->
     <a
       class="card__media"
       :href="article.link"
@@ -38,18 +34,15 @@ const readableDate = computed(() => props.article.date)
       <p class="card__meta">
         <span v-if="bib" class="card__bib">{{ bib }}</span>
         <span>{{ readableDate }}</span>
-        <!-- Affiché uniquement si votre backend venait à extraire cette donnée un jour -->
         <span v-if="article.readingTime">{{ article.readingTime }} min read</span>
       </p>
 
       <h3 class="card__title">
-        <!-- Remplacement de RouterLink -->
         <a :href="article.link" target="_blank" rel="noopener noreferrer">
           {{ article.title }}
         </a>
       </h3>
 
-      <!-- L'extrait n'est pas toujours dispo dans les flux RSS, on le masque s'il est vide -->
       <p v-if="article.excerpt" class="card__excerpt">{{ article.excerpt }}</p>
 
       <div class="card__actions">
@@ -67,7 +60,6 @@ const readableDate = computed(() => props.article.date)
 </template>
 
 <style scoped>
-/* Le CSS reste scrupuleusement identique */
 .card {
   display: flex;
   flex-direction: column;
@@ -103,13 +95,12 @@ const readableDate = computed(() => props.article.date)
   margin: 10px 0 8px;
 }
 
-/* On cible la balise <a> au lieu de router-link (qui est rendu comme un a de toute façon) */
 .card__title a {
   background-size: 0% 3px;
   background-position: 0 100%;
   background-repeat: no-repeat;
   transition: background-size 0.25s ease;
-  text-decoration: none; /* Ajout par sécurité pour enlever le soulignement par défaut */
+  text-decoration: none;
   color: inherit;
 }
 
@@ -154,7 +145,6 @@ const readableDate = computed(() => props.article.date)
   border-color: var(--lemon);
 }
 
-/* Lead story: wide image, text column alongside */
 .card--featured {
   border-top: 3px solid var(--ink);
   padding-top: 24px;

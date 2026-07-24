@@ -1,7 +1,5 @@
-// Fichier : src/stores/auth.js
 import { ref, computed } from 'vue'
 
-// On initialise l'état avec ce qu'il y a dans le localStorage (s'il y en a)
 const user = ref(JSON.parse(localStorage.getItem('user')) || null)
 const token = ref(localStorage.getItem('token') || null)
 
@@ -10,7 +8,6 @@ export function useAuth() {
     const isLoggedIn = computed(() => !!user.value && !!token.value)
     const displayName = computed(() => user.value?.name?.split(' ')[0] || '')
 
-    // Fonction pour se déconnecter
     const logout = () => {
         user.value = null
         token.value = null
@@ -18,7 +15,6 @@ export function useAuth() {
         localStorage.removeItem('token')
     }
 
-    // Fonction pour mettre à jour l'utilisateur (après connexion par exemple)
     const setUser = (userData, userToken) => {
         user.value = userData
         token.value = userToken
@@ -26,27 +22,50 @@ export function useAuth() {
         localStorage.setItem('token', userToken)
     }
 
-    // Fonction pour mettre à jour les sports favoris (appelle l'API)
-    const updateSports = async (selectedSportSlugs) => {
+    const updateSports = async (selectedSportTitles) => {
         if (!isLoggedIn.value) throw new Error("Vous devez être connecté.")
 
-        // 1. On récupère les IDs des sports à partir des slugs
-        // (Dans un vrai projet, le front devrait envoyer des IDs ou le backend accepter des slugs)
-        // Pour simplifier ici, on suppose que vous avez fait le lien.
-
         try {
-            // NOTE: Puisque votre API actuelle gère l'ajout (POST) et la suppression (DELETE) 
-            // de favoris un par un, il faudrait soit créer une nouvelle route PUT /api/users/:id/sports
-            // sur votre backend qui remplace tout, soit faire des appels multiples ici.
-            // 
-            // Voici comment simuler la mise à jour locale en attendant la route backend :
-            user.value.favoriteSports = selectedSportSlugs
+            // 1. Récupérer la base des sports pour convertir les titres en IDs
+            const sportsRes = await fetch('http://localhost:3000/api/sports')
+            const allSports = await sportsRes.json()
 
-            // On met à jour le localStorage pour ne pas perdre les favoris au rafraîchissement
+            // 2. Identifier les anciens et nouveaux favoris
+            const currentFavs = user.value.favoriteSports || []
+            
+            // Ceux présents dans la nouvelle sélection mais pas dans l'ancienne = à AJOUTER
+            const titlesToAdd = selectedSportTitles.filter(t => !currentFavs.includes(t))
+            // Ceux présents dans l'ancienne sélection mais plus dans la nouvelle = à SUPPRIMER
+            const titlesToRemove = currentFavs.filter(t => !selectedSportTitles.includes(t))
+
+            // 3. Exécuter les requêtes d'ajout (POST)
+            for (const title of titlesToAdd) {
+                const sport = allSports.find(s => s.title.toLowerCase() === title.toLowerCase())
+                if (sport) {
+                    await fetch('http://localhost:3000/api/favorites', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            user_id: user.value.id, 
+                            sport_id: sport.id 
+                        })
+                    })
+                }
+            }
+
+            // 4. Exécuter les requêtes de suppression (DELETE)
+            for (const title of titlesToRemove) {
+                const sport = allSports.find(s => s.title.toLowerCase() === title.toLowerCase())
+                if (sport) {
+                    await fetch(`http://localhost:3000/api/users/${user.value.id}/sports/${sport.id}`, {
+                        method: 'DELETE'
+                    })
+                }
+            }
+
+            // 5. Mettre à jour l'affichage en local une fois les requêtes terminées
+            user.value.favoriteSports = selectedSportTitles
             localStorage.setItem('user', JSON.stringify(user.value))
-
-            // Ici vous feriez le vrai appel API : 
-            // await fetch(`http://localhost:3000/api/users/${user.value.id}/sports`, { ... })
 
         } catch (error) {
             console.error("Erreur lors de la mise à jour des favoris", error)

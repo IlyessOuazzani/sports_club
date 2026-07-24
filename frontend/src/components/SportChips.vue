@@ -4,12 +4,10 @@ defineProps({
   label: { type: String, default: 'Sports' },
 })
 
-// 'selection' sera maintenant un tableau de chaînes de caractères (ex: ['soccer', 'nba'])
 const selection = defineModel({ type: Array, default: () => [] })
 
 function toggle(sport) {
-  // On utilise le slug (ou le titre en minuscules par sécurité) comme identifiant
-  const identifier = sport.slug || sport.title.toLowerCase()
+  const identifier = sport.title.toLowerCase()
 
   selection.value = selection.value.includes(identifier)
     ? selection.value.filter((s) => s !== identifier)
@@ -24,8 +22,8 @@ function toggle(sport) {
       :key="sport.id"
       type="button"
       class="chip"
-      :class="{ 'chip--on': selection.includes(sport.slug || sport.title.toLowerCase()) }"
-      :aria-pressed="selection.includes(sport.slug || sport.title.toLowerCase())"
+      :class="{ 'chip--on': selection.includes(sport.title.toLowerCase()) }"
+      :aria-pressed="selection.includes(sport.title.toLowerCase())"
       @click="toggle(sport)"
     >
       {{ sport.title }}
@@ -34,7 +32,6 @@ function toggle(sport) {
 </template>
 
 <style scoped>
-/* Le CSS reste scrupuleusement identique */
 .chips {
   display: flex;
   flex-wrap: wrap;

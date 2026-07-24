@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 
-// 1. On importe notre store d'authentification
 import { useAuth } from '@/stores/auth'
 
 const routes = [
@@ -58,10 +57,8 @@ const router = createRouter({
 router.beforeEach((to) => {
   document.title = `${to.meta.title} — Sport Club`
 
-  // 2. On récupère l'état de connexion actuel
   const { isLoggedIn } = useAuth()
 
-  // 3. On remplace isAuthenticated() par isLoggedIn.value
   if (to.meta.requiresAuth && !isLoggedIn.value) {
     return { name: 'auth', query: { next: to.fullPath } }
   }

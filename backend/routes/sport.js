@@ -26,7 +26,9 @@ router.get('/favorites', async (req, res) => {
 
 // Add a favorite sport to a user
 router.post('/favorites', async (req, res) => {
-  const { user_id, sport_id } = req.body;
+  // Récupère les données envoyées par le Front-End (body: JSON.stringify(...))
+  const { user_id, sport_id } = req.body; 
+  
   try {
     await db.query(
       'INSERT INTO Favorites (user_id, sport_id) VALUES (?, ?)',
@@ -52,10 +54,9 @@ router.get('/users/:user_id/sports', async (req, res) => {
         WHERE f.user_id = ?`,
       [req.params.user_id]
     );
-    console.log(rows);
     res.json(rows);
   } catch (error) {
-    res.status(500).json({ error: 'Server error, looking for favorites sports.' });
+    res.status(500).json({ error });
   }
 });
 
@@ -71,7 +72,7 @@ router.delete('/users/:user_id/sports/:sport_id', async (req, res) => {
     }
     res.json({ message: 'Sport removed from favorites.' });
   } catch (error) {
-    res.status(500).json({ error: 'Server error, removing a favorite sport.' });
+    res.status(500).json({ error });
   }
 });
 

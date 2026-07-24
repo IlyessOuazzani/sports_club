@@ -60,11 +60,22 @@ router.post('/login', async (req, res) => {
         }
 
         const user = rows[0];
+        
         const match = await bcrypt.compare(password, user.password_hash);
 
         if (!match) {
             return res.status(401).json({ message: 'Invalid credentials.' });
         }
+
+        const [favRows] = await db.query(
+            `SELECT s.title 
+             FROM Sports s 
+             JOIN Favorites f ON s.id = f.sport_id 
+             WHERE f.user_id = ?`,
+            [user.id]
+        );
+        
+        const favoriteSports = favRows.map(row => row.title.toLowerCase());
 
         const token = jwt.sign(
             { id: user.id, name: user.name },
@@ -75,7 +86,13 @@ router.post('/login', async (req, res) => {
         res.json({
             message: 'Login successful.',
             token,
-            user: { id: user.id, name: user.name, email: user.email }
+            user: { 
+                id: user.id, 
+                name: user.name, 
+                email: user.email, 
+                date_of_birth: user.date_of_birth,
+                favoriteSports: favoriteSports
+            }
         });
     } catch (err) {
         console.error(err);

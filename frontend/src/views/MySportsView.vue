@@ -4,14 +4,13 @@ import { RouterLink } from 'vue-router'
 import ArticleCard from '@/components/ArticleCard.vue'
 import { useAuth } from '@/stores/auth'
 
-const { user, isLoggedIn } = useAuth()
+const { user } = useAuth()
 
 const articles = ref([])
 const loading = ref(true)
 const error = ref('')
 
 onMounted(async () => {
-  // Si l'utilisateur n'a pas de favoris, on arrête le chargement
   if (!user.value?.favoriteSports?.length) {
     loading.value = false
     return
@@ -20,7 +19,6 @@ onMounted(async () => {
   try {
     const favTitles = user.value.favoriteSports 
 
-    // On récupère les flux RSS pour CHAQUE sport favori en parallèle
     const newsPromises = favTitles.map(title => 
       fetch(`http://localhost:3000/api/news/${title}`)
         .then(res => res.ok ? res.json() : { articles: [] })
@@ -29,10 +27,8 @@ onMounted(async () => {
     
     const results = await Promise.all(newsPromises)
     
-    // On regroupe tous les articles
     const allFavArticles = results.flatMap(r => r.articles || [])
     
-    // On les trie du plus récent au plus ancien
     allFavArticles.sort((a, b) => new Date(b.date) - new Date(a.date))
 
     articles.value = allFavArticles
@@ -54,14 +50,12 @@ onMounted(async () => {
     <p v-if="error" class="alert">{{ error }}</p>
     <p v-else-if="loading" class="state">Loading your feed…</p>
 
-    <!-- Cas où l'utilisateur n'a pas encore choisi de favoris -->
     <div v-else-if="!user?.favoriteSports?.length" class="empty">
       <p class="empty__title">Your feed is empty.</p>
       <p class="empty__hint">Go to your profile to select your favorite sports.</p>
       <RouterLink class="btn" to="/profile">Edit my profile</RouterLink>
     </div>
 
-    <!-- Cas où il y a des articles -->
     <div v-else class="grid">
       <ArticleCard 
         v-for="article in articles" 

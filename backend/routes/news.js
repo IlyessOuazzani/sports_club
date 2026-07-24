@@ -1,4 +1,3 @@
-// Fichier : routes/news.js
 const express = require('express');
 const router = express.Router();
 const Parser = require('rss-parser');
@@ -37,13 +36,12 @@ router.get('/news', async (req, res) => {
 
     } catch (erreur) {
         console.error(`Erreur RSS :`, erreur.message);
-        res.status(500).json({ error: 'Impossible de récupérer les actualités.' });
+        res.status(500).json({ error });
     }
 });
 
 // READ news by sport
 router.get('/news/:sport', async (req, res) => {
-    // 1. On cherche la clé de manière insensible à la casse (ex: 'nba' matchera 'NBA')
     const requestedSport = req.params.sport.toLowerCase();
     
     const sportKey = Object.keys(sourcesRss).find(
@@ -58,22 +56,21 @@ router.get('/news/:sport', async (req, res) => {
     }
 
     try {
-        // On utilise la vraie clé trouvée (ex: 'NBA') pour appeler l'URL
         const flux = await parser.parseURL(sourcesRss[sportKey]);
 
         const articles = flux.items.map(article => ({
             title: article.title,
             date: new Date(article.pubDate).toLocaleString('fr-FR'),
             link: article.link,
-            sport: sportKey, // 2. On injecte le nom du sport pour l'affichage visuel !
-            excerpt: article.contentSnippet || article.content || null // Le petit résumé
+            sport: sportKey,
+            excerpt: article.contentSnippet || article.content || null
         }));
 
         res.json({ source: flux.title, articles: articles });
 
     } catch (erreur) {
         console.error(`Erreur RSS pour ${sportKey} :`, erreur.message);
-        res.status(500).json({ error: `Impossible de récupérer les actualités pour ${sportKey}.` });
+        res.status(500).json({ error });
     }
 });
 

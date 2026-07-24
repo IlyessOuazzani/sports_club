@@ -15,19 +15,15 @@ const fetchSportData = async () => {
     error.value = ''
     articles.value = []
 
-    // On récupère le "title" directement depuis l'URL (ex: 'NBA', 'Soccer')
     const title = route.params.title
 
-    // On l'utilise pour l'affichage dans le <h1>
     sportTitle.value = title
     console.log(title);
     try {
-        // Appel à l'API d'actualités. 
-        // On met en minuscules (toLowerCase) pour correspondre aux clés du backend si besoin.
         const newsRes = await fetch(`http://localhost:3000/api/news/${title}`)
 
         if (!newsRes.ok) {
-            throw new Error('Impossible de charger les actualités pour ce sport.')
+            throw new Error('Unkown sport.')
         }
 
         const newsData = await newsRes.json()
@@ -40,10 +36,8 @@ const fetchSportData = async () => {
     }
 }
 
-// On charge les données quand la page s'ouvre
 onMounted(fetchSportData)
 
-// On surveille les changements d'URL si l'utilisateur navigue d'un sport à l'autre
 watch(() => route.params.title, fetchSportData)
 </script>
 
@@ -57,7 +51,6 @@ watch(() => route.params.title, fetchSportData)
             <h1 class="title">{{ sportTitle }} News</h1>
         </header>
 
-        <!-- Gestion des états -->
         <p v-if="error" class="alert">{{ error }}</p>
         <p v-else-if="loading" class="state">Loading the feed…</p>
 
@@ -66,7 +59,6 @@ watch(() => route.params.title, fetchSportData)
             <p class="empty__hint">There are currently no recent articles for this sport.</p>
         </div>
 
-        <!-- Affichage des articles -->
         <div v-else class="grid">
             <ArticleCard v-for="article in articles" :key="article.link" :article="article" />
         </div>
