@@ -28,8 +28,6 @@ const ground = computed(() => grounds[props.sport] || '#2b3550')
 </script>
 
 <template>
-        <p>{{ props }}</p>
-
   <figure class="visual" :style="{ aspectRatio: ratio }">
     <!-- Sinon, on génère un terrain en SVG selon le sport -->
     <svg

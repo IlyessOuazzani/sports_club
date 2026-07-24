@@ -2,13 +2,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import ArticleCard from '@/components/ArticleCard.vue'
+
 import { useAuth } from '@/stores/auth'
 
 const { user, isLoggedIn, displayName } = useAuth()
 
 const articles = ref([])
 const forYou = ref([])
-const userSportsNames = ref('') // Pour afficher la liste des sports aimés dans l'en-tête
+const userSportsNames = ref('')
 const loading = ref(true)
 const error = ref('')
 
@@ -20,41 +21,49 @@ onMounted(async () => {
     // 1. Récupération des actualités générales
     const newsRes = await fetch('http://localhost:3000/api/news')
     if (!newsRes.ok) throw new Error('Impossible de charger le fil d\'actualité')
-    
+
     const newsData = await newsRes.json()
     articles.value = newsData.articles || []
 
-    // 2. Si connecté, on gère la section personnalisée "For You"
-    if (isLoggedIn.value && user.value?.id) {
-      // a. Récupérer les sports favoris de cet utilisateur depuis la BDD
-      const favRes = await fetch(`http://localhost:3000/api/users/${user.value.id}/sports`)
-      if (favRes.ok) {
-        const favoriteSports = await favRes.json() // Array de { id, name, slug }
-        
-        if (favoriteSports.length > 0) {
-          // Formatage pour l'affichage dans le sous-titre (ex: "Football, Tennis")
-          userSportsNames.value = favoriteSports.map(s => s.name).join(', ')
+    // 2. Si connecté ET qu'il a des favoris
+    if (isLoggedIn.value && user.value?.favoriteSports?.length > 0) {
 
-          // b. Récupérer les flux RSS pour CHAQUE sport favori en parallèle
-          const newsPromises = favoriteSports.map(sport => 
-            fetch(`http://localhost:3000/api/news/${sport.slug}`).then(res => res.json())
-          )
-          
-          const results = await Promise.all(newsPromises)
-          
-          // c. On regroupe tous les articles, on les trie par date (du plus récent au plus ancien)
-          const allFavArticles = results.flatMap(r => r.articles || [])
-          
-          allFavArticles.sort((a, b) => {
-            // Conversion de la date FR ('DD/MM/YYYY, HH:MM:SS') en format comparable si besoin
-            // Note: si le tri est complexe, il vaut mieux garder le timestamp côté backend
-            return new Date(b.date) - new Date(a.date)
-          })
+      // Ce sont les titres sauvegardés en minuscules (ex: ['nfl', 'soccer'])
+      const favTitles = user.value.favoriteSports
 
-          // On garde les 3 premiers pour la section "Your sports"
-          forYou.value = allFavArticles.slice(0, 3)
-        }
+      // a. On récupère la liste complète des sports pour formater la phrase d'accueil avec les vraies majuscules
+      const sportsRes = await fetch('http://localhost:3000/api/sports')
+      if (sportsRes.ok) {
+        const allSports = await sportsRes.json()
+
+        // On croise les favoris de l'utilisateur avec la base de données (en utilisant 'title')
+        const favSportsObjects = allSports.filter(s => favTitles.includes(s.title.toLowerCase()))
+
+        // On extrait les 'title' avec leur vraie casse pour l'affichage (ex: "NFL, Soccer")
+        userSportsNames.value = favSportsObjects.map(s => s.title).join(', ')
+      } else {
+        // Fallback de sécurité
+        userSportsNames.value = favTitles.join(', ')
       }
+
+      // b. Récupérer les flux RSS pour CHAQUE sport favori en parallèle
+      const newsPromises = favTitles.map(title =>
+        fetch(`http://localhost:3000/api/news/${title}`)
+          .then(res => res.ok ? res.json() : { articles: [] }) // Sécurité anti-crash
+          .catch(() => ({ articles: [] }))
+      )
+
+      const results = await Promise.all(newsPromises)
+
+      // c. On regroupe tous les articles, on les trie par date
+      const allFavArticles = results.flatMap(r => r.articles || [])
+
+      allFavArticles.sort((a, b) => {
+        return new Date(b.date) - new Date(a.date)
+      })
+
+      // On garde les 3 premiers pour la section "Your sports"
+      forYou.value = allFavArticles.slice(0, 3)
     }
   } catch (e) {
     error.value = e.message
@@ -103,7 +112,6 @@ onMounted(async () => {
     <section v-if="forYou.length" class="wrap section">
       <p class="eyebrow rule">Your sports</p>
       <div class="grid">
-        <!-- On utilise article.link comme :key car le RSS n'a pas d'ID -->
         <ArticleCard v-for="article in forYou" :key="article.link" :article="article" />
       </div>
     </section>
@@ -111,12 +119,7 @@ onMounted(async () => {
     <section class="wrap section">
       <p class="eyebrow rule">Latest</p>
       <div class="grid">
-        <ArticleCard
-          v-for="(article, i) in rest"
-          :key="article.link"
-          :article="article"
-          :rank="i + 2"
-        />
+        <ArticleCard v-for="(article, i) in rest" :key="article.link" :article="article" :rank="i + 2" />
       </div>
     </section>
   </template>

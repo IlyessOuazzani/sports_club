@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isAuthenticated } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
+
+// 1. On importe notre store d'authentification
+import { useAuth } from '@/stores/auth'
 
 const routes = [
   {
@@ -9,7 +11,6 @@ const routes = [
     component: HomeView,
     meta: { title: 'Home' },
   },
-
   {
     path: '/sports',
     name: 'sports',
@@ -17,16 +18,10 @@ const routes = [
     meta: { title: 'Sports' },
   },
   {
-    path: '/sports/:sport',
+    path: '/sports/:title',
     name: 'sport-detail',
     component: () => import('@/views/SportDetailView.vue'),
-    meta: { title: 'SportDetailView' },
-  },
-  {
-    path: '/article/:id',
-    name: 'article',
-    component: () => import('@/views/ArticleDetail.vue'),
-    meta: { title: 'Article' },
+    meta: { title: 'Sport News' },
   },
   {
     path: '/auth',
@@ -45,7 +40,7 @@ const routes = [
     name: 'notFound',
     component: () => import('@/views/NotFoundView.vue'),
     meta: { title: 'Page not found' },
-  },
+  }
 ]
 
 const router = createRouter({
@@ -57,11 +52,15 @@ const router = createRouter({
 router.beforeEach((to) => {
   document.title = `${to.meta.title} — Sport Club`
 
-  if (to.meta.requiresAuth && !isAuthenticated()) {
+  // 2. On récupère l'état de connexion actuel
+  const { isLoggedIn } = useAuth()
+
+  // 3. On remplace isAuthenticated() par isLoggedIn.value
+  if (to.meta.requiresAuth && !isLoggedIn.value) {
     return { name: 'auth', query: { next: to.fullPath } }
   }
 
-  if (to.meta.guestOnly && isAuthenticated()) {
+  if (to.meta.guestOnly && isLoggedIn.value) {
     return { name: 'profile' }
   }
 })

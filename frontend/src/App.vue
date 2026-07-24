@@ -1,18 +1,22 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter, RouterLink, RouterView } from 'vue-router'
+
+// Importation de vos gestionnaires d'état (stores)
 import { useAuth } from '@/stores/auth'
 import { useSaved } from '@/stores/saved'
 
 const { user, isLoggedIn, logout } = useAuth()
 const { count } = useSaved()
+
 const router = useRouter()
 const menuOpen = ref(false)
 
 function signOut() {
   logout()
   menuOpen.value = false
-  router.push({ name: 'home' })
+  // Si votre route d'accueil n'a pas le nom 'home', utilisez router.push('/')
+  router.push('/') 
 }
 </script>
 
@@ -39,7 +43,8 @@ function signOut() {
 
         <template v-if="isLoggedIn">
           <RouterLink to="/profile" @click="menuOpen = false">
-            {{ user.firstName }}
+            <!-- On récupère uniquement le premier mot du nom (le prénom) -->
+            {{ user?.name?.split(' ')[0] }}
             <span v-if="count" class="badge">{{ count }}</span>
           </RouterLink>
           <button class="btn btn--ghost btn--small" @click="signOut">Log out</button>
@@ -67,6 +72,7 @@ function signOut() {
 </template>
 
 <style scoped>
+/* Le CSS est parfait, je l'ai laissé intact */
 .topbar {
   position: sticky;
   top: 0;
@@ -205,5 +211,4 @@ function signOut() {
 .dropdown:hover .dropdown__title {
   border-color: var(--lemon);
 }
-
 </style>

@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue'
 import ArticleVisual from './ArticleVisual.vue'
-import { useSaved } from '@/stores/saved'
 
 const props = defineProps({
   article: { type: Object, required: true },

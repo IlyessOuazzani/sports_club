@@ -1,14 +1,19 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-// Assurez-vous que les chemins vers vos composants sont corrects
 import BaseField from '@/components/BaseField.vue'
 import SportChips from '@/components/SportChips.vue'
 
+// 1. On importe le store que nous avons créé
+import { useAuth } from '@/stores/auth'
+
 const router = useRouter()
 
+// 2. On récupère les fonctions du store
+const { setUser, updateSports } = useAuth()
+
 // État global
-const mode = ref('login') // 'login' ou 'register'
+const mode = ref('login')
 const sending = ref(false)
 const formError = ref('')
 
@@ -19,7 +24,7 @@ const dateOfBirth = ref('')
 const email = ref('')
 const password = ref('')
 const favoriteSports = ref([])
-const sports = ref([]) // Pour afficher les choix de sports
+const sports = ref([])
 
 // Erreurs de validation
 const errors = reactive({
@@ -30,7 +35,6 @@ const errors = reactive({
   password: ''
 })
 
-// Récupération des sports au chargement pour les "SportChips"
 onMounted(async () => {
   try {
     const res = await fetch('http://localhost:3000/api/sports')
@@ -43,15 +47,13 @@ onMounted(async () => {
 })
 
 const submit = async () => {
-  // 1. Réinitialisation des erreurs
   formError.value = ''
   Object.keys(errors).forEach(key => (errors[key] = ''))
 
-  // 2. Validation basique côté front-end
   let isValid = true
   if (!email.value) { errors.email = 'Email requis'; isValid = false }
   if (!password.value) { errors.password = 'Mot de passe requis'; isValid = false }
-  
+
   if (mode.value === 'register') {
     if (!firstName.value) { errors.firstName = 'Prénom requis'; isValid = false }
     if (!lastName.value) { errors.lastName = 'Nom requis'; isValid = false }
@@ -61,26 +63,24 @@ const submit = async () => {
 
   if (!isValid) return
 
-  // 3. Préparation de la requête
   sending.value = true
-  const url = mode.value === 'register' 
-    ? 'http://localhost:3000/api/register' 
+  const url = mode.value === 'register'
+    ? 'http://localhost:3000/api/register'
     : 'http://localhost:3000/api/login'
 
   const payload = mode.value === 'register'
     ? {
-        name: `${firstName.value} ${lastName.value}`.trim(),
-        email: email.value,
-        password: password.value,
-        date_of_birth: dateOfBirth.value
-      }
+      name: `${firstName.value} ${lastName.value}`.trim(),
+      email: email.value,
+      password: password.value,
+      date_of_birth: dateOfBirth.value
+    }
     : {
-        email: email.value,
-        password: password.value
-      }
+      email: email.value,
+      password: password.value
+    }
 
   try {
-    // 4. Appel à l'API
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -94,20 +94,38 @@ const submit = async () => {
       return
     }
 
-    // 5. Gestion du succès
+    // GESTION DU SUCCÈS
     if (mode.value === 'login') {
-      // Sauvegarde du token et des infos utilisateur dans le navigateur
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      
-      // Redirection vers l'accueil
-      router.push('/') 
+      // 3. On utilise le store pour connecter l'utilisateur proprement
+      setUser(data.user, data.token)
+      router.push('/')
+
     } else {
-      // Inscription réussie : on bascule sur la connexion
-      formError.value = 'Inscription réussie ! Veuillez vous connecter.'
-      mode.value = 'login'
-      password.value = '' // On vide le mot de passe par sécurité
-      // Note: Vous pourriez aussi faire un appel API ici pour enregistrer `favoriteSports`
+      // 4. Inscription réussie !
+      // Pour une meilleure expérience utilisateur (UX), on connecte l'utilisateur
+      // automatiquement dans la foulée pour pouvoir sauvegarder ses sports.
+      const loginRes = await fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.value, password: password.value })
+      })
+
+      if (loginRes.ok) {
+        const loginData = await loginRes.json()
+        setUser(loginData.user, loginData.token)
+
+        // 5. On sauvegarde les sports qu'il a choisis dans le store/API
+        if (favoriteSports.value.length > 0) {
+          await updateSports(favoriteSports.value)
+        }
+
+        router.push('/') // Redirection vers l'accueil
+      } else {
+        // Sécurité au cas où la connexion automatique échoue
+        formError.value = 'Inscription réussie ! Veuillez vous connecter.'
+        mode.value = 'login'
+        password.value = ''
+      }
     }
   } catch (error) {
     console.error('Erreur API:', error)
@@ -310,7 +328,6 @@ const submit = async () => {
   color: var(--ink-soft);
 }
 
-/* Utilitaires basiques si vous ne les avez pas globalement */
 .alert {
   color: red;
   font-size: 0.9rem;

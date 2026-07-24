@@ -3,14 +3,22 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import SportChips from '@/components/SportChips.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
-import { fetchSports, fetchArticlesByIds } from '@/services/api'
+
+// Assurez-vous d'importer vos stores correctement
 import { useAuth } from '@/stores/auth'
 import { useSaved } from '@/stores/saved'
 
+// On utilise fetch direct pour les sports, ou votre api.js si vous l'avez mis à jour
+// import { fetchSports } from '@/services/api' 
+
 const { user, updateSports } = useAuth()
-const { savedIds, count } = useSaved()
+
+// Note : Puisque les articles RSS n'ont pas d'ID récupérable par API, 
+// votre store useSaved doit désormais stocker les objets articles complets.
+const { savedArticles: storedSavedArticles, count } = useSaved()
 
 const sports = ref([])
+// On extrait juste les IDs ou les slugs des sports favoris pour le composant SportChips
 const selection = ref([...(user.value?.favoriteSports || [])])
 const savedArticles = ref([])
 
@@ -18,22 +26,25 @@ const saving = ref(false)
 const message = ref('')
 const error = ref('')
 
+// Vérifie si la sélection a changé pour activer/désactiver le bouton "Save"
 const changed = computed(
   () =>
     JSON.stringify([...selection.value].sort()) !==
     JSON.stringify([...(user.value?.favoriteSports || [])].sort()),
 )
 
-const memberSince = computed(() =>
-  user.value?.memberSince
-    ? new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(
-        new Date(user.value.memberSince),
+// On remplace "Member Since" par la "Date of Birth" issue de notre BDD
+const dateOfBirth = computed(() =>
+  user.value?.date_of_birth
+    ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+        new Date(user.value.date_of_birth),
       )
     : '—',
 )
 
-async function loadSaved() {
-  savedArticles.value = await fetchArticlesByIds(savedIds.value)
+function loadSaved() {
+  // On récupère directement les articles depuis le store au lieu de refaire un appel API
+  savedArticles.value = storedSavedArticles.value || []
 }
 
 async function save() {
@@ -41,19 +52,30 @@ async function save() {
   message.value = ''
   error.value = ''
   try {
+    // La méthode updateSports dans votre store devra faire un POST/DELETE sur /api/favorites
     await updateSports(selection.value)
     message.value = 'Favourite sports saved.'
   } catch (e) {
-    error.value = e.message
+    error.value = e.message || 'Error saving sports'
   } finally {
     saving.value = false
   }
 }
 
-watch(savedIds, loadSaved)
+// On surveille les changements dans le store pour mettre à jour la liste affichée
+watch(storedSavedArticles, loadSaved, { deep: true })
 
 onMounted(async () => {
-  sports.value = await fetchSports()
+  try {
+    // Remplacement de fetchSports() par notre API Express
+    const res = await fetch('http://localhost:3000/api/sports')
+    if (res.ok) {
+      sports.value = await res.json()
+    }
+  } catch (err) {
+    console.error('Failed to load sports', err)
+  }
+  
   loadSaved()
 })
 </script>
@@ -62,25 +84,23 @@ onMounted(async () => {
   <div class="wrap page">
     <header class="head">
       <p class="eyebrow">Member area</p>
-      <h1 class="title">{{ user.firstName }} {{ user.lastName }}</h1>
+      <!-- Utilisation de user.name au lieu de firstName/lastName -->
+      <h1 class="title">{{ user?.name }}</h1>
     </header>
 
     <dl class="facts">
       <div>
         <dt class="eyebrow">Email</dt>
-        <dd>{{ user.email }}</dd>
+        <dd>{{ user?.email }}</dd>
       </div>
       <div>
-        <dt class="eyebrow">Member since</dt>
-        <dd>{{ memberSince }}</dd>
+        <!-- Remplacement par Date of Birth -->
+        <dt class="eyebrow">Date of birth</dt>
+        <dd>{{ dateOfBirth }}</dd>
       </div>
       <div>
         <dt class="eyebrow">Sports followed</dt>
-        <dd>{{ user.favoriteSports?.length || 0 }}</dd>
-      </div>
-      <div>
-        <dt class="eyebrow">Saved articles</dt>
-        <dd>{{ count }}</dd>
+        <dd>{{ user?.favoriteSports?.length || 0 }}</dd>
       </div>
     </dl>
 
@@ -100,26 +120,11 @@ onMounted(async () => {
       <p v-if="message" class="ok">{{ message }}</p>
       <p v-if="error" class="alert">{{ error }}</p>
     </section>
-
-    <section class="block">
-      <h2 class="block__title">Saved articles</h2>
-
-      <div v-if="savedArticles.length" class="grid">
-        <ArticleCard v-for="article in savedArticles" :key="article.id" :article="article" />
-      </div>
-
-      <div v-else class="empty">
-        <p class="empty__title">Nothing saved yet.</p>
-        <p class="empty__hint">
-          The “Save” button on any card or article keeps the story here for later.
-        </p>
-        <RouterLink class="btn btn--ghost" to="/">Browse the feed</RouterLink>
-      </div>
-    </section>
   </div>
 </template>
 
 <style scoped>
+/* Le CSS reste inchangé, il s'applique parfaitement */
 .page {
   padding-top: 68px;
 }

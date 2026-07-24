@@ -28,7 +28,9 @@ router.get('/news', async (req, res) => {
         const articles = flux.items.map(article => ({
             title: article.title,
             date: new Date(article.pubDate).toLocaleString('fr-FR'),
-            link: article.link
+            link: article.link,
+            sport: 'Sports', // Valeur par défaut pour les actualités générales
+            excerpt: article.contentSnippet || article.content || null
         }));
 
         res.json({ source: flux.title, articles: articles });
@@ -41,9 +43,14 @@ router.get('/news', async (req, res) => {
 
 // READ news by sport
 router.get('/news/:sport', async (req, res) => {
-    const sport = req.params.sport;
+    // 1. On cherche la clé de manière insensible à la casse (ex: 'nba' matchera 'NBA')
+    const requestedSport = req.params.sport.toLowerCase();
+    
+    const sportKey = Object.keys(sourcesRss).find(
+        key => key.toLowerCase() === requestedSport
+    );
 
-    if (!(sport in sourcesRss)) {
+    if (!sportKey) {
         return res.status(404).json({
             error: 'Sport non trouvé.',
             availableSports: Object.keys(sourcesRss)
@@ -51,19 +58,22 @@ router.get('/news/:sport', async (req, res) => {
     }
 
     try {
-        const flux = await parser.parseURL(sourcesRss[sport]);
+        // On utilise la vraie clé trouvée (ex: 'NBA') pour appeler l'URL
+        const flux = await parser.parseURL(sourcesRss[sportKey]);
 
         const articles = flux.items.map(article => ({
             title: article.title,
             date: new Date(article.pubDate).toLocaleString('fr-FR'),
-            link: article.link
+            link: article.link,
+            sport: sportKey, // 2. On injecte le nom du sport pour l'affichage visuel !
+            excerpt: article.contentSnippet || article.content || null // Le petit résumé
         }));
 
         res.json({ source: flux.title, articles: articles });
 
     } catch (erreur) {
-        console.error(`Erreur RSS pour ${sport} :`, erreur.message);
-        res.status(500).json({ error: `Impossible de récupérer les actualités pour ${sport}.` });
+        console.error(`Erreur RSS pour ${sportKey} :`, erreur.message);
+        res.status(500).json({ error: `Impossible de récupérer les actualités pour ${sportKey}.` });
     }
 });
 

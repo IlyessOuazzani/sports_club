@@ -25,6 +25,7 @@ onMounted(async () => {
     const dbSports = await response.json()
 
     sports.value = dbSports.map(sport => {
+      // On compare bien 'title' avec 'title'
       const match = sports_icons.find(s => s.title === sport.title)
       
       return {
@@ -52,6 +53,7 @@ onMounted(async () => {
       >
         <div class="icon">{{ sport.icon }}</div>
 
+        <!-- On affiche bien le title -->
         <h2>{{ sport.title }}</h2>
 
         <p>{{ sport.description }}</p>
